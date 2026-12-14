@@ -28,23 +28,22 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@azure/app-configuration": "^1.13.1",
-    "@azure/identity": "^4.14.0",
-    "dotenv": "^18.0.9",
-    "nodemailer": "^10.2.1"
+    "@azure/app-configuration": "^1.13.2",
+    "@azure/identity": "^4.14.1",
+    "dotenv": "^18.0.10",
+    "nodemailer": "^10.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
-    "@types/nodemailer": "^7.0.12",
-    "esbuild": "^0.28.1",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
     "playwright-chromium": "^1.66.0",
     "prettier": "^3.10.2",
-    "tsx": "^4.23.15",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.75.0"
   }
