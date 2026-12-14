@@ -1,22 +1,39 @@
 import playwright from 'playwright-chromium';
 const { chromium } = playwright;
-import { logger } from './logger.js';
+import { execFileSync, spawn } from 'node:child_process';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { saveSessionData } from './session.js';
 import { SessionData } from './api.js';
 import { config } from './config.js';
 
 async function initializeSession() {
-  logger.debug('Starting manual session initialization...');
-  logger.debug('This will launch a headful browser. Please log in and complete TFA.');
+  console.log('Launching Chrome. Sign in (and complete TFA) in that window.');
 
-  const browser = await chromium.launch({ headless: false });
-  const context = await browser.newContext();
+  // Own Chrome (not Playwright's), since Playwright-launched browsers get blocked.
+  // shortcut: macOS default path, set CHROME_PATH elsewhere.
+  const chrome = spawn(
+    process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    ['--remote-debugging-port=9222', `--user-data-dir=${join(homedir(), '.schnucks-chrome')}`],
+    { stdio: 'ignore' },
+  );
+  const cdpUrl = 'http://localhost:9222';
+  for (let i = 0; ; i++) {
+    try {
+      await fetch(`${cdpUrl}/json/version`);
+      break;
+    } catch (e) {
+      if (i >= 30) throw e;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  const browser = await chromium.connectOverCDP(cdpUrl);
+  const context = browser.contexts()[0];
   const page = await context.newPage();
 
   await page.goto(config.schnucksBaseUrl);
 
-  logger.debug('Waiting for you to log in...');
-  logger.debug('>>> PRESS ENTER IN THIS TERMINAL ONCE YOU HAVE COMPLETED LOGIN AND TFA <<<');
+  console.log('>>> PRESS ENTER IN THIS TERMINAL ONCE YOU HAVE COMPLETED LOGIN AND TFA <<<');
 
   // Wait for user to press enter in the terminal
   await new Promise((resolve) => {
@@ -52,21 +69,27 @@ async function initializeSession() {
     };
 
     await saveSessionData(sessionData);
-    logger.debug('Session initialization complete! You can now run the clipper.');
-  } catch (error) {
-    logger.error('Failed to save session context during initialization.', {
-      error: error instanceof Error ? error.message : String(error),
+    // Uses gh's default repo for the current directory.
+    execFileSync('gh', ['secret', 'set', 'SESSION_JSON_B64'], {
+      input: Buffer.from(JSON.stringify(sessionData, null, 2)).toString('base64'),
     });
+    console.log('✅ Session saved to data/session.json and uploaded to SESSION_JSON_B64.');
+  } catch (error) {
+    console.error(
+      `❌ Session init failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    process.exitCode = 1;
   } finally {
-    await browser.close();
+    await browser.close(); // over CDP this only disconnects
+    chrome.kill();
   }
 }
 
 initializeSession()
   .then(() => {
-    process.exit(0);
+    process.exit(process.exitCode ?? 0);
   })
   .catch((err) => {
-    console.error('Fatal error during session initialization:', err);
+    console.error('❌ Fatal error during session initialization:', err);
     process.exit(1);
   });

@@ -9,9 +9,8 @@
     "forceConsistentCasingInFileNames": true,
     "strict": true,
     "skipLibCheck": true,
-    "baseUrl": ".",
     "paths": {
-      "*": ["node_modules/*", "src/*"]
+      "*": ["./node_modules/*", "./src/*"]
     }
   },
   "include": ["src/**/*"],
