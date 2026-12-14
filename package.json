@@ -7,7 +7,7 @@
   "main": "dist/index.cjs",
   "scripts": {
     "build": "tsc",
-    "bundle": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.cjs",
+    "bundle": "esbuild src/index.ts --bundle --platform=node --target=node26 --format=cjs --outfile=dist/index.cjs",
     "start": "node dist/index.cjs",
     "dev": "tsx src/index.ts",
     "lint": "eslint .",
