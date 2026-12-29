@@ -1,7 +1,7 @@
 {
   "name": "schnucks-coupons",
   "version": "1.0.0",
-  "packageManager": "pnpm@12.10.1",
+  "packageManager": "pnpm@12.31.0",
   "type": "module",
   "description": "Automated coupon clipper for Schnucks",
   "main": "dist/index.cjs",
@@ -31,12 +31,12 @@
     "@azure/app-configuration": "^1.13.2",
     "@azure/identity": "^4.14.1",
     "dotenv": "^18.0.10",
-    "nodemailer": "^11.1.0"
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
