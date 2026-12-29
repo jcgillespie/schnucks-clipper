@@ -27,7 +27,7 @@ ContainerAppConsoleLogs_CL
 ```kusto
 ContainerAppConsoleLogs_CL
 | where ContainerJobName_s == "schnucks-clipper-prod-job"
-| where Log_s contains "MISSING_CLIENT_ID" or Log_s contains "RE-AUTHENTICATE"
+| where Log_s contains "MISSING_CLIENT_ID" or Log_s contains "MISSING_API_KEY" or Log_s contains "RE-AUTHENTICATE"
 | project TimeGenerated, Log_s
 ```
 

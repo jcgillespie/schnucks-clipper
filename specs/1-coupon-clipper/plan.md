@@ -348,7 +348,7 @@ Triggered on merge to main:
 1. **Local Run Test**:
    - Create `.env` with required variables
    - Run `npx playwright install chromium`
-   - Execute `npm run dev` and verify coupon clipping output
+   - Execute `pnpm run dev` and verify coupon clipping output
    - Check `/home/playwright/data` for persisted session
 
 2. **Container Test**:

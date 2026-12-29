@@ -45,9 +45,9 @@
 
 ### Session Persistence with Playwright
 
-- Use `browserContext.storageState()` to export cookies/localStorage
-- Use `browser.newContext({ storageState: path })` to restore
-- Store in JSON format at `/home/playwright/data/session.json`
+- Read `schnucks-client-id` from the browser's local storage and the API key from `window.__ENV.NEXT_PUBLIC_SCHNUCKS_API_KEY`
+- Use `browserContext.cookies(couponApiUrl)` to capture only cookies applicable to the coupon API
+- Store the session in JSON format at `data/session.json` and restrict file permissions
 - Check session validity by making test API call before full run
 
 ### API Rate Limiting

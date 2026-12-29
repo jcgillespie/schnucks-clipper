@@ -32,21 +32,21 @@
 Schnucks requires Multi-Factor Authentication (MFA). You must perform an initial login to save the session state.
 
 ```bash
-npm run session:init
+pnpm run session:init
 ```
 
 - This command launches a browser window.
 - Log in to your Schnucks account.
 - Complete the MFA (TFA) process.
-- Once logged in, close the browser or wait for the script to finish.
-- The session is saved to `./data/session.json`.
+- Press Enter in the terminal once sign-in is complete.
+- The script saves the client ID, public runtime API key, and cookies applicable to the coupon API to `./data/session.json`.
 
 ## Running the Clipper
 
 ### Development Mode
 
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 ### Production Build

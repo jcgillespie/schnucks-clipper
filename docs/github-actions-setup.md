@@ -97,7 +97,7 @@ pnpm install
 pnpm run session:init
 ```
 
-The script opens Chrome (macOS path by default; set `CHROME_PATH` elsewhere). Sign in to Schnucks, complete TFA, then press Enter in the terminal. It writes `data/session.json`, uploads the base64-encoded value as the `SESSION_JSON_B64` secret via `gh secret set`, and closes Chrome. The CD workflow passes the secret to `tofu apply` on every deploy.
+The script opens Chrome (macOS path by default; set `CHROME_PATH` elsewhere). Sign in to Schnucks, complete TFA, then press Enter in the terminal. It captures the client ID, Schnucks' public runtime API key, and cookies applicable to the coupon API in `data/session.json`, uploads the base64-encoded value as the `SESSION_JSON_B64` secret via `gh secret set`, and closes Chrome. The CD workflow passes the secret to `tofu apply` on every deploy.
 
 > [!NOTE]
 > If your session expires, re-run `pnpm run session:init` and re-run the CD workflow.
