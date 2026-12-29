@@ -22,8 +22,10 @@ export interface SessionData {
     domain: string;
     path: string;
     expires: number;
+    secure?: boolean;
   }>;
   clientId: string;
+  apiKey?: string;
 }
 
 /**
@@ -40,26 +42,54 @@ function getClientId(sessionData: SessionData): string {
   return sessionData.clientId;
 }
 
-// Optimization: Cache the cookie string to avoid repeated mapping and joining during batch operations
-let cachedCookieString: string | null = null;
-let lastCookiesRef: unknown = null;
-
-function getCookiesHeader(sessionData: SessionData): string {
-  if (sessionData.cookies === lastCookiesRef && cachedCookieString !== null) {
-    return cachedCookieString;
+function getApiKey(sessionData: SessionData): string {
+  if (!sessionData.apiKey) {
+    throw new Error(
+      'MISSING_API_KEY: Schnucks API configuration not found. Please reinitialize the session.',
+    );
   }
-  cachedCookieString = sessionData.cookies.map((c) => `${c.name}=${c.value}`).join('; ');
-  lastCookiesRef = sessionData.cookies;
-  return cachedCookieString;
+
+  return sessionData.apiKey;
 }
 
-const getHeaders = (clientId: string, sessionData: SessionData) => ({
+function getCookiesHeader(sessionData: SessionData, url: URL): string {
+  const hostname = url.hostname.toLowerCase();
+  const requestPath = url.pathname;
+  const nowSeconds = Date.now() / 1000;
+
+  return sessionData.cookies
+    .filter((cookie) => {
+      const domain = cookie.domain.replace(/^\./, '').toLowerCase();
+      const domainMatches = hostname === domain || hostname.endsWith(`.${domain}`);
+      const cookiePath = cookie.path || '/';
+      const pathMatches =
+        requestPath === cookiePath ||
+        (requestPath.startsWith(cookiePath) &&
+          (cookiePath.endsWith('/') || requestPath[cookiePath.length] === '/'));
+      const isExpired = cookie.expires > 0 && cookie.expires <= nowSeconds;
+      const requiresHttps = cookie.secure === true && url.protocol !== 'https:';
+
+      return domainMatches && pathMatches && !isExpired && !requiresHttps;
+    })
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join('; ');
+}
+
+const getHeaders = (clientId: string, sessionData: SessionData, url: URL) => ({
   'User-Agent':
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0',
+  Authorization: getApiKey(sessionData),
   'X-SCHNUCKS-CLIENT-ID': clientId,
+  'X-SCHNUCKS-CLIENT-TYPE': 'WEB_EXT',
   Accept: '*/*',
-  Referer: `${config.schnucksBaseUrl}/digital-coupons/all`,
-  Cookie: getCookiesHeader(sessionData),
+  'Accept-Language': 'en-US,en;q=0.9,es-MX;q=0.8,nl;q=0.7',
+  Referer: `${config.schnucksBaseUrl}/digital-coupons/all-coupons?`,
+  Cookie: getCookiesHeader(sessionData, url),
+  DNT: '1',
+  'Sec-GPC': '1',
+  'Sec-Fetch-Dest': 'empty',
+  'Sec-Fetch-Mode': 'cors',
+  'Sec-Fetch-Site': 'same-origin',
 });
 
 export async function getCoupons(sessionData: SessionData): Promise<Coupon[]> {
@@ -69,7 +99,10 @@ export async function getCoupons(sessionData: SessionData): Promise<Coupon[]> {
   logger.debug('Fetching coupons from API', { url, clientId });
 
   const response = await fetch(url, {
-    headers: getHeaders(clientId, sessionData),
+    headers: {
+      ...getHeaders(clientId, sessionData, new URL(url)),
+      'Content-Type': 'text/plain;charset=UTF-8',
+    },
   });
 
   if (!response.ok) {
@@ -99,9 +132,10 @@ export async function clipCoupon(sessionData: SessionData, couponId: string): Pr
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        ...getHeaders(clientId, sessionData),
+        ...getHeaders(clientId, sessionData, new URL(url)),
         'Content-Type': 'text/plain;charset=UTF-8',
         Origin: config.schnucksBaseUrl,
+        Priority: 'u=0',
       },
       body: JSON.stringify({ couponId: Number(couponId) }),
     });
@@ -111,7 +145,8 @@ export async function clipCoupon(sessionData: SessionData, couponId: string): Pr
       logger.warn('Failed to clip coupon', {
         couponId,
         status: response.status,
-        body: text,
+        contentType: response.headers.get('content-type'),
+        responseBodyLength: text.length,
       });
       return false;
     }

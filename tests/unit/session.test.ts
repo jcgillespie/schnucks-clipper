@@ -91,13 +91,22 @@ describe('Session Management', () => {
   });
 
   test('isSessionValid should fail when cookies are missing', async () => {
-    const isValid = await isSessionValid({ cookies: [], clientId: 'id' });
+    const isValid = await isSessionValid({ cookies: [], clientId: 'id', apiKey: 'key' });
+    assert.strictEqual(isValid, false);
+  });
+
+  test('isSessionValid should fail when API key is missing', async () => {
+    const isValid = await isSessionValid({
+      clientId: 'id',
+      cookies: [{ name: 'session', value: '1', domain: 'example.com', path: '/', expires: 0 }],
+    });
     assert.strictEqual(isValid, false);
   });
 
   test('isSessionValid should fail when no auth cookies found', async () => {
     const isValid = await isSessionValid({
       clientId: 'id',
+      apiKey: 'key',
       cookies: [
         { name: 'other', value: '1', domain: 'example.com', path: '/', expires: 9999999999 },
       ],
@@ -108,6 +117,7 @@ describe('Session Management', () => {
   test('isSessionValid should fail when auth cookies expired', async () => {
     const isValid = await isSessionValid({
       clientId: 'id',
+      apiKey: 'key',
       cookies: [{ name: 'session', value: '1', domain: 'example.com', path: '/', expires: 1 }],
     });
     assert.strictEqual(isValid, false);
@@ -116,6 +126,7 @@ describe('Session Management', () => {
   test('isSessionValid should pass when auth cookie valid', async () => {
     const isValid = await isSessionValid({
       clientId: 'id',
+      apiKey: 'key',
       cookies: [
         { name: 'session', value: '1', domain: 'example.com', path: '/', expires: 9999999999 },
       ],
@@ -126,6 +137,7 @@ describe('Session Management', () => {
   test('isSessionValid should pass for non-expiring auth cookie', async () => {
     const isValid = await isSessionValid({
       clientId: 'id',
+      apiKey: 'key',
       cookies: [{ name: 'token', value: '1', domain: 'example.com', path: '/', expires: 0 }],
     });
     assert.strictEqual(isValid, true);
