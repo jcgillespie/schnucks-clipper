@@ -65,6 +65,13 @@ export async function isSessionValid(sessionData: SessionData): Promise<boolean>
     return false;
   }
 
+  if (!sessionData.apiKey) {
+    logger.warn(
+      'MISSING_API_KEY: Schnucks API configuration not found. Please reinitialize the session.',
+    );
+    return false;
+  }
+
   if (!cookies || cookies.length === 0) {
     logger.warn('RE-AUTHENTICATE: No cookies found in session data. Please re-authenticate.');
     return false;

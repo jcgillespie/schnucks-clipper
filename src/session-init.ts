@@ -56,15 +56,35 @@ async function initializeSession() {
       throw new Error('Could not find schnucks-client-id in storage state');
     }
 
+    const apiKey = await page.evaluate(
+      () =>
+        (
+          window as Window & {
+            __ENV?: { NEXT_PUBLIC_SCHNUCKS_API_KEY?: string };
+          }
+        ).__ENV?.NEXT_PUBLIC_SCHNUCKS_API_KEY,
+    );
+    if (!apiKey) {
+      throw new Error('Could not find NEXT_PUBLIC_SCHNUCKS_API_KEY in Schnucks runtime config');
+    }
+
+    const couponUrl = new URL('/api/coupon-api/v1/coupons', config.schnucksBaseUrl).toString();
+    const couponCookies = await context.cookies(couponUrl);
+    if (couponCookies.length === 0) {
+      throw new Error('No cookies apply to the coupon API. Please complete sign-in and try again.');
+    }
+
     // Explicitly map Playwright storage state to SessionData to ensure compatibility
     const sessionData: SessionData = {
       clientId: clientIdObj.value,
-      cookies: storageState.cookies.map((c) => ({
+      apiKey,
+      cookies: couponCookies.map((c) => ({
         name: c.name,
         value: c.value,
         domain: c.domain,
         path: c.path,
         expires: c.expires,
+        secure: c.secure,
       })),
     };
 

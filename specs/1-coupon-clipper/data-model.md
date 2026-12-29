@@ -27,15 +27,17 @@ Represents a single coupon from the Schnucks API.
 
 ### Session
 
-Represents the authenticated browser context stored on disk.
+Represents the API session data stored on disk.
 
-| Field         | Type            | Description                          |
-| ------------- | --------------- | ------------------------------------ |
-| `cookies`     | Cookie[]        | Authentication cookies from Schnucks |
-| `origins`     | StorageOrigin[] | localStorage/sessionStorage data     |
-| `lastUpdated` | Date            | Timestamp of last save               |
+| Field      | Type     | Description                                               |
+| ---------- | -------- | --------------------------------------------------------- |
+| `cookies`  | Cookie[] | Unexpired cookies applicable to the coupon API URL        |
+| `clientId` | string   | Schnucks client ID read from local storage                |
+| `apiKey`   | string   | Public runtime API key sent as the `Authorization` header |
 
-**Storage Format**: JSON file at `/home/playwright/data/session.json`
+Each cookie stores its `name`, `value`, `domain`, `path`, `expires`, and `secure` metadata.
+
+**Storage Format**: JSON file at `data/session.json`. Session initialization also uploads its base64-encoded contents as `SESSION_JSON_B64`.
 
 **State Transitions**:
 

@@ -35,7 +35,7 @@ az containerapp job execution list \
 Once implemented, you will receive notifications via the configured **Action Group**.
 
 - **Fatal Error Alert**: Triggered if "ERROR" or "Exception" appears in the logs.
-- **Session Expiry Alert**: Triggered if "MISSING_CLIENT_ID" appears, indicating you need to re-run `npm run session:init` and upload the new `session.json`.
+- **Session Expiry Alert**: Triggered if "MISSING_CLIENT_ID" or "MISSING_API_KEY" appears, indicating you need to re-run `pnpm run session:init` and upload the new `session.json`.
 
 ## 4. Troubleshooting Alerts
 

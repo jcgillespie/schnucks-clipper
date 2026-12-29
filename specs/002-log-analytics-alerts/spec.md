@@ -28,7 +28,7 @@ As a user, I want to be alerted specifically when the session metadata needs to 
 
 **Why this priority**: Re-authentication is a manual step (TFA) and is the most common point of failure for long-running scrapers.
 
-**Independent Test**: Use an expired `session.json` and verify that the system correctly identifies the "Unauthorized" or "Missing Client ID" error as a "Session Refresh Required" event.
+**Independent Test**: Use an expired or incomplete `session.json` and verify that the system correctly identifies an "Unauthorized", "Missing Client ID", or "Missing API Key" error as a "Session Refresh Required" event.
 
 **Acceptance Scenarios**:
 

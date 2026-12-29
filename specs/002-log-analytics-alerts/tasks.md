@@ -55,7 +55,7 @@
 ### Implementation for User Story 2
 
 - [x] T010 [US2] Define `azurerm_monitor_scheduled_query_rules_alert` in `infra/modules/observability/main.tf` for "Session Expiry"
-- [x] T011 [US2] Implement KQL logic for session detection: `Log_s contains "MISSING_CLIENT_ID" or Log_s contains "RE-AUTHENTICATE"`
+- [x] T011 [US2] Implement KQL logic for session detection: `Log_s contains "MISSING_CLIENT_ID" or Log_s contains "MISSING_API_KEY" or Log_s contains "RE-AUTHENTICATE"`
 - [x] T012 [US2] Map alert severity to 'Severity 1' to distinguish from generic errors
 
 ---

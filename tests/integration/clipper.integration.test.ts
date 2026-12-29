@@ -7,6 +7,7 @@ describe('Integration: Coupon Clipping Flow', () => {
   const sessionData: SessionData = {
     cookies: [],
     clientId: 'test-client-id',
+    apiKey: 'test-api-key',
   };
 
   let originalFetch: typeof global.fetch;

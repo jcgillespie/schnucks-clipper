@@ -6,6 +6,7 @@ describe('API Client', () => {
   const sessionData: SessionData = {
     cookies: [],
     clientId: 'test-client-id',
+    apiKey: 'test-api-key',
   };
 
   let originalFetch: typeof global.fetch;
@@ -44,6 +45,83 @@ describe('API Client', () => {
     assert.strictEqual(coupons[0].id, '123');
   });
 
+  test('getCoupons should match the successful HAR request headers and applicable cookies', async () => {
+    const sessionWithCookies: SessionData = {
+      clientId: 'test-client-id',
+      apiKey: 'test-api-key',
+      cookies: [
+        {
+          name: 'appSession',
+          value: 'session-value',
+          domain: '.schnucks.com',
+          path: '/',
+          expires: -1,
+          secure: true,
+        },
+        {
+          name: 'storeId',
+          value: '123',
+          domain: 'schnucks.com',
+          path: '/api',
+          expires: -1,
+        },
+        {
+          name: 'otherSite',
+          value: 'ignored',
+          domain: '.example.com',
+          path: '/',
+          expires: -1,
+        },
+        {
+          name: 'expired',
+          value: 'ignored',
+          domain: '.schnucks.com',
+          path: '/',
+          expires: 1,
+        },
+        {
+          name: 'otherPath',
+          value: 'ignored',
+          domain: '.schnucks.com',
+          path: '/digital-coupons',
+          expires: -1,
+        },
+      ],
+    };
+    let capturedHeaders: Headers | undefined;
+
+    global.fetch = mock.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      capturedHeaders = new Headers(init?.headers);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [] }),
+      } as Response;
+    });
+
+    await getCoupons(sessionWithCookies);
+
+    assert.strictEqual(
+      capturedHeaders?.get('user-agent'),
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0',
+    );
+    assert.strictEqual(capturedHeaders?.get('accept'), '*/*');
+    assert.strictEqual(
+      capturedHeaders?.get('accept-language'),
+      'en-US,en;q=0.9,es-MX;q=0.8,nl;q=0.7',
+    );
+    assert.strictEqual(
+      capturedHeaders?.get('referer'),
+      'https://schnucks.com/digital-coupons/all-coupons?',
+    );
+    assert.strictEqual(capturedHeaders?.get('x-schnucks-client-id'), 'test-client-id');
+    assert.strictEqual(capturedHeaders?.get('cookie'), 'appSession=session-value; storeId=123');
+    assert.strictEqual(capturedHeaders?.get('authorization'), 'test-api-key');
+    assert.strictEqual(capturedHeaders?.get('x-schnucks-client-type'), 'WEB_EXT');
+    assert.strictEqual(capturedHeaders?.get('sec-fetch-mode'), 'cors');
+    assert.strictEqual(capturedHeaders?.get('content-type'), 'text/plain;charset=UTF-8');
+  });
+
   test('getCoupons should throw auth failure on 401/403', async () => {
     const statuses = [401, 403];
 
@@ -64,8 +142,9 @@ describe('API Client', () => {
   });
 
   test('clipCoupon should return true on success', async () => {
-    // Mock fetch for clipCoupon
-    global.fetch = mock.fn(async (input: RequestInfo | URL) => {
+    let requestInit: RequestInit | undefined;
+    global.fetch = mock.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      requestInit = init;
       if (input.toString().includes('/api/coupon-api/v1/clipped')) {
         return {
           ok: true,
@@ -78,6 +157,13 @@ describe('API Client', () => {
 
     const success = await clipCoupon(sessionData, '123');
     assert.strictEqual(success, true);
+    assert.strictEqual(requestInit?.method, 'POST');
+    assert.deepStrictEqual(JSON.parse(String(requestInit?.body)), { couponId: 123 });
+    const headers = new Headers(requestInit?.headers);
+    assert.strictEqual(headers.get('authorization'), 'test-api-key');
+    assert.strictEqual(headers.get('x-schnucks-client-type'), 'WEB_EXT');
+    assert.strictEqual(headers.get('sec-fetch-mode'), 'cors');
+    assert.strictEqual(headers.get('priority'), 'u=0');
   });
 
   test('clipCoupon should return false on non-OK response', async () => {
@@ -86,6 +172,7 @@ describe('API Client', () => {
         return {
           ok: false,
           status: 500,
+          headers: new Headers({ 'content-type': 'text/plain' }),
           text: async () => 'Internal Server Error',
         } as Response;
       }

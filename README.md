@@ -55,7 +55,7 @@ Schnucks uses Two-Factor Authentication (2FA), so the initial session must be es
 pnpm run session:init
 ```
 
-This opens Chrome (macOS path by default; set `CHROME_PATH` elsewhere). Log in and complete 2FA, then press Enter in the terminal. The session and required `schnucks-client-id` are saved to `./data/session.json` and uploaded to the `SESSION_JSON_B64` GitHub secret via `gh secret set`.
+This opens Chrome (macOS path by default; set `CHROME_PATH` elsewhere). Log in and complete 2FA, then press Enter in the terminal. The cookies applicable to the coupon API, `schnucks-client-id`, and API key from Schnucks' public runtime config are saved to `./data/session.json` and uploaded to the `SESSION_JSON_B64` GitHub secret via `gh secret set`.
 
 ### 5. Run locally
 
